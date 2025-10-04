@@ -1,0 +1,27 @@
+# rate limiting (example)
+limit_req_zone $binary_remote_addr zone=one:10m rate=10r/s;
+
+server {
+  listen 443 ssl;
+  server_name 1010skskskks.pages.dev;
+
+  # HSTS, CSP, frame options
+  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+  add_header X-Frame-Options "DENY" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Referrer-Policy "no-referrer-when-downgrade" always;
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none';" always;
+
+  # hanya layani jika Host header cocok
+  if ($host != "1010skskskks.pages.dev") { return 444; }
+
+  location / {
+    limit_req zone=one burst=20 nodelay;
+    try_files $uri $uri/ /index.html;
+  }
+
+  # Perlakukan endpoint login/API lebih ketat
+  location = /login {
+    limit_req zone=one burst=5 nodelay;
+  }
+}

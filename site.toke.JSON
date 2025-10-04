@@ -1,0 +1,6 @@
+{
+  "aesKey": "<base64>",
+  "iv": "<base64>",
+  "expires": 1696483200000,
+  "file": "/assets/app.enc"
+}
